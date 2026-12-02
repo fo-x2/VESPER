@@ -20,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
@@ -1407,34 +1408,71 @@ class MainActivity : ComponentActivity() {
     // The page-side extraction hook is the only caller of generateRaw, so the console reaches the
     // main API through here. The runner is rebound with the view rather than left pointing at a
     // destroyed WebView, which would answer every later request with an exception.
+    private var webViewHost: android.widget.FrameLayout? = null
+
     private fun bindWebView(wv: TavernWebView) {
         webView = wv
-        applyTavernInsets(wv)
+    }
+
+    /**
+     * Hosts the WebView in a padded container.
+     *
+     * Padding on the WebView itself only shifts what it paints: Blink keeps its layout
+     * viewport at the full view size, so the page renders lower while taps still land
+     * at the old coordinates. A container that pads the WebView resizes the viewport,
+     * so the top bar moves down and stays tappable.
+     */
+    private fun hostWebView(wv: TavernWebView): android.view.View {
+        val host = webViewHost ?: android.widget.FrameLayout(this).apply {
+            setBackgroundColor(com.tavern.app.console.theme.FluentColors.DarkSurface.toArgb())
+            applyTavernInsets(this)
+        }.also { webViewHost = it }
+        if (wv.parent !== host) {
+            (wv.parent as? android.view.ViewGroup)?.removeView(wv)
+            host.removeAllViews()
+            host.addView(
+                wv,
+                android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            )
+        }
+        applyTavernInsets(host)
+        return host
     }
 
     /**
      * Android 15+ ignores setDecorFitsSystemWindows(true) for apps targeting SDK 35+,
-     * so the WebView is laid out under the status bar and cutout regardless of what
-     * SystemBarsController asks for. Give the page the system-bar insets as padding:
-     * the top bar stays below the status bar and tappable, the bottom bar above the
-     * navigation bar. Fullscreen keeps zero padding; with the keyboard up the window
-     * is already resized above it, so the bottom inset is dropped there.
+     * so the page is laid out under the status bar and cutout regardless of what
+     * SystemBarsController asks for. The host takes the insets: status bar and cutout
+     * on top, navigation bar or keyboard at the bottom. Fullscreen keeps the cutout
+     * inset so the camera hole never covers a button.
      */
-    private fun applyTavernInsets(view: android.view.View) {
-        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
+    private fun applyTavernInsets(host: android.view.View) {
+        ViewCompat.setOnApplyWindowInsetsListener(host) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            val top = if (tavernFullscreen) 0 else bars.top
+            val gap = (4 * resources.displayMetrics.density).toInt()
+            val top = if (tavernFullscreen) {
+                cutout.top
+            } else {
+                maxOf(bars.top, cutout.top) + gap
+            }
             // adjustResize already shrinks the window above the keyboard, where the IME
             // inset is zero. Under forced edge-to-edge it is not, so the IME inset pads
             // the page up instead. Taking the larger of the two covers both.
             val bottom = if (tavernFullscreen) 0 else maxOf(bars.bottom, ime.bottom)
-            v.setPadding(bars.left, top, bars.right, bottom)
+            v.setPadding(
+                maxOf(bars.left, cutout.left),
+                top,
+                maxOf(bars.right, cutout.right),
+                bottom
+            )
             insets
         }
-        view.requestApplyInsets()
+        host.requestApplyInsets()
     }
 
 
@@ -1474,8 +1512,8 @@ class MainActivity : ComponentActivity() {
         SystemBarsController.applyTavern(this, tavernFullscreen)
         wv.loadUrl("file:///android_asset/launch/launch.html")
         contentViewIsCompose = false
-        setContentView(wv)
-        wv.requestApplyInsets()
+        setContentView(hostWebView(wv))
+        webViewHost?.requestApplyInsets()
     }
 
     private fun showWebView(port: Int) {
@@ -1572,9 +1610,9 @@ class MainActivity : ComponentActivity() {
         }
         wv.resumeRendering()
         contentViewIsCompose = false
-        setContentView(wv)
+        setContentView(hostWebView(wv))
         SystemBarsController.applyTavern(this, tavernFullscreen)
-        wv.requestApplyInsets()
+        webViewHost?.requestApplyInsets()
     }
 
     private fun applyCurrentSystemBarMode() {
@@ -1584,7 +1622,7 @@ class MainActivity : ComponentActivity() {
                 tavernFullscreen,
             )
             // The inset listener recalculates padding from the new fullscreen state.
-            webView?.requestApplyInsets()
+            webViewHost?.requestApplyInsets()
         } else {
             SystemBarsController.apply(
                 this,

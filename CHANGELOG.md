@@ -5,6 +5,14 @@
 可下载成品：[v2.2.1（Android APK + macOS DMG）](https://github.com/fo-x2/VESPER/releases/tag/v2.2.1) · [历史归档：酒馆 1.0.0（macOS）](https://github.com/fo-x2/VESPER/releases/tag/archive-mac-1.0.0)。
 其余历史版本的原始安装包未保留，只有日志记录，不提供伪装的历史下载。
 
+## 2.2.3 — 2026-12-02
+
+### Android
+
+- 修复 2.2.2 顶部按钮“看得到、点不到”的问题：直接给 WebView 设 padding 只移动绘制，不改变 Blink 的布局视口与触摸坐标。改为把 WebView 放进带 insets 的容器，由容器 padding 真正缩小页面视口。
+- 顶部按状态栏与摄像头挖孔取最大值，并保留 4dp 间距；全屏时仍保留挖孔 inset，避免摄像头区域盖住按钮。
+- versionCode 13，仅 arm64-v8a；2.2.2 的 APK 已撤下。
+
 ## 2.2.2 — 2026-12-02
 
 ### Android
