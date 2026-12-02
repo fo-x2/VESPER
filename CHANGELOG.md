@@ -2,6 +2,9 @@
 
 本文件按 VESPER 的应用版本号整理，不把 SillyTavern 内核版本号与应用版本号混用。
 
+可下载成品：[v2.2.1（Android APK + macOS DMG）](https://github.com/fo-x2/VESPER/releases/tag/v2.2.1) · [历史归档：酒馆 1.0.0（macOS）](https://github.com/fo-x2/VESPER/releases/tag/archive-mac-1.0.0)。
+其余历史版本的原始安装包未保留，只有日志记录，不提供伪装的历史下载。
+
 ## 2.2.1 — 2026-12-02
 
 ### Android
@@ -59,3 +62,10 @@
 - 初始主题采用五套出厂主题加 Discord 聊天风；2.2.0 起改为当前七套第三方主题组合。
 
 > 原始 2.0.0 安装包未保存在当前工程中，因此本条目是历史记录，不提供下载附件。
+
+## 历史归档：酒馆 1.0.0（旧工程，macOS）— 2026-12-01
+
+- 来自旧工程 tavern-pack 的原始 Mac 成品，应用名「酒馆」，是唯一保留下来的早期安装包。
+- SillyTavern 1.19.1 核心 + Electron 内嵌窗口；旧主题体系，早期汉化约 3706 条中文。
+- 已核验包内不含 API 凭据，原样归档于 [archive-mac-1.0.0](https://github.com/fo-x2/VESPER/releases/tag/archive-mac-1.0.0)。
+- 该包对应旧工程源码，与本仓库 main 分支不一一对应，仅作历史留存；日常使用请下载 v2.2.1。

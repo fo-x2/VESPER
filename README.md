@@ -24,6 +24,11 @@ APK 在 Releases 中提供。当前 APK 使用 debug 签名，适合直接安装
 - 用户数据位于 `~/Library/Application Support/SillyTavern`，不随应用安装包分发。
 - 当前为 ad-hoc 签名、未公证测试包；`@jsquash` 缩略图 wasm 存在已知非致命报错。
 
+## 下载
+
+- 最新：[v2.2.1](https://github.com/fo-x2/VESPER/releases/tag/v2.2.1) — Android APK（arm64-v8a）+ macOS DMG（Apple Silicon）。
+- 历史归档：[酒馆 1.0.0（macOS）](https://github.com/fo-x2/VESPER/releases/tag/archive-mac-1.0.0) — 旧工程原始成品，仅作留存。
+
 完整版本记录见 [CHANGELOG.md](CHANGELOG.md)，构建细节见 [DEVELOPMENT.md](DEVELOPMENT.md)。原始历史 APK 若未保存在工程中，只保留版本日志，不用新版本文件冒充旧版本下载。
 
 ## 目录
