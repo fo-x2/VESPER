@@ -16,9 +16,15 @@ SillyTavern 的一体化桌面与安卓封装。保留官方酒馆核心，补�
 
 APK 在 Releases 中提供。当前 APK 使用 debug 签名，适合直接安装测试，不是应用商店发布签名版本。
 
-### macOS 源码
+### macOS 2.2.1
 
-`mac/` 保留 Electron 壳源码，本轮未提供 Mac 安装包。Mac 核心基于 SillyTavern 1.19.1 `release`（`82b64a4`）。
+- Apple Silicon（arm64）成品 DMG 在 Releases 中提供。
+- Electron 主进程内运行 SillyTavern 1.19.1 核心，内嵌窗口加载页面，不调用外部浏览器。
+- 内置当前七套主题与 4314 条中文语言项。
+- 用户数据位于 `~/Library/Application Support/SillyTavern`，不随应用安装包分发。
+- 当前为 ad-hoc 签名、未公证测试包；`@jsquash` 缩略图 wasm 存在已知非致命报错。
+
+完整版本记录见 [CHANGELOG.md](CHANGELOG.md)，构建细节见 [DEVELOPMENT.md](DEVELOPMENT.md)。原始历史 APK 若未保存在工程中，只保留版本日志，不用新版本文件冒充旧版本下载。
 
 ## 目录
 

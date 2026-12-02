@@ -1,6 +1,6 @@
 {
   "name": "tavern-mac",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "酒馆（SillyTavern 定制版）Mac 桌面封装",
   "type": "module",
   "main": "main.js",

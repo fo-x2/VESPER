@@ -59,7 +59,7 @@ function createWindow() {
         height: 840,
         minWidth: 960,
         minHeight: 640,
-        title: '酒馆',
+        title: '绮夜酒馆',
         backgroundColor: '#1a1626',
         autoHideMenuBar: true,
         webPreferences: { spellcheck: false },
