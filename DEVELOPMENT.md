@@ -182,3 +182,24 @@ export GRADLE_USER_HOME="/Users/H/酒馆/tavern-pack/android/toolchain/gradle-ho
 - Mac 版本同步为 2.2.1，并重新生成完整 DMG。
 
 公开版本日志见仓库根目录 `CHANGELOG.md`。
+
+---
+
+## 本地发布工作流（本机路径）
+
+发布仓库工作副本已从会话工作区搬到本机：`/Users/H/酒馆/VESPER`（origin 已配好，LFS hooks 已装）。
+git-lfs 便携版在 `/Users/H/酒馆/tools/git-lfs-3.6.1/`，git 操作前必须先加进 PATH，否则 LFS filter 报错：
+
+```bash
+export PATH="/Users/H/酒馆/tools/git-lfs-3.6.1:$PATH"
+cd /Users/H/酒馆/VESPER
+```
+
+- 提交身份：仓库局部 `user.name=fo-x2`；凭据走 macOS 钥匙串（`credential.helper=osxkeychain`）。
+- 网络：GitHub 直连不稳时走本机 Clash 代理 `export https_proxy=http://127.0.0.1:7897 http_proxy=http://127.0.0.1:7897`。
+  若代理也不通，先检查 Clash 节点选择是否停在「剩余流量」等提示占位节点上，切到真实节点即可。
+- 同步源码：从 `/Users/H/酒馆/v2` rsync 对应目录进仓库（排除 `.git`、`node_modules`、`dist`、`backups`、`build`、缓存与用户数据），再 `git add` / `commit` / `push origin main`。
+- 安装包不进 Git，只作 Release 附件：用 `git credential fill`（stdin `protocol=https` / `host=github.com`）取 token，
+  `curl -H "Authorization: Bearer $TOKEN" --data-binary @文件 "https://uploads.github.com/repos/fo-x2/VESPER/releases/<release_id>/assets?name=<资产名>"` 上传。
+- 现有 Release：v2.2.1（id 465859310，APK + Mac DMG）、archive-mac-1.0.0（id 465869156，旧 Mac 归档，非 latest）。
+- 历史安卓 APK（2.0.0–2.2.0）原始文件未保留，只记日志，不重建冒充。
