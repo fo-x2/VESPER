@@ -4,10 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 # 复用本机已下载的工具链（SDK34 / NDK29 / CMake3.22 / JDK17 / Gradle8.7 缓存）
-export JAVA_HOME="/Users/H/酒馆/tavern-pack/android/toolchain/jdk17/Contents/Home"
-export ANDROID_HOME="/Users/H/酒馆/tavern-pack/android/toolchain/android-sdk"
+export JAVA_HOME="/Users/H/酒馆/toolchain/jdk17/Contents/Home"
+export ANDROID_HOME="/Users/H/酒馆/toolchain/android-sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export GRADLE_USER_HOME="/Users/H/酒馆/tavern-pack/android/toolchain/gradle-home"
+export GRADLE_USER_HOME="/Users/H/酒馆/toolchain/gradle-home"
 export PATH="$JAVA_HOME/bin:$PATH"
 
 if [[ "${1:-}" == "--merge-core" ]]; then

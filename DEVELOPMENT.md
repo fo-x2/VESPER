@@ -1,6 +1,6 @@
 # 开发记录（v2）
 
-基于 SillyTavern 1.19.1（release，82b64a4）从零搭建，与旧工程 `tavern-pack/` 完全独立。
+基于 SillyTavern 1.19.1（release，82b64a4）从零搭建，与旧工程（现归档于本机 `酒馆/历史产物堆放处/tavern-pack/`）完全独立。
 
 ## 目录
 
@@ -94,9 +94,9 @@ cd tavern-app && ./gradlew assembleDebug
 环境变量（本机复用旧工具链，避免重复下载）：
 
 ```bash
-export JAVA_HOME="/Users/H/酒馆/tavern-pack/android/toolchain/jdk17/Contents/Home"
-export ANDROID_HOME="/Users/H/酒馆/tavern-pack/android/toolchain/android-sdk"
-export GRADLE_USER_HOME="/Users/H/酒馆/tavern-pack/android/toolchain/gradle-home"
+export JAVA_HOME="/Users/H/酒馆/toolchain/jdk17/Contents/Home"
+export ANDROID_HOME="/Users/H/酒馆/toolchain/android-sdk"
+export GRADLE_USER_HOME="/Users/H/酒馆/toolchain/gradle-home"
 ```
 
 一键构建：`cd v2/android && ./build-android.sh`（加 `--merge-core` 先重建核心 zip）。
