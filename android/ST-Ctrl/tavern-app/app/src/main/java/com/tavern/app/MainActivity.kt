@@ -533,7 +533,25 @@ class MainActivity : ComponentActivity() {
                 val live = NodeState.port.value
                 val current = wv.url
                 val onLivePort = current != null && current.startsWith("http://127.0.0.1:$live")
-                if (onLivePort && wv.canGoBack()) {
+                val onLaunchPage = current != null && current.startsWith("file:///android_asset/launch/")
+                if (onLaunchPage && NodeState.state.value == NodeState.State.RUNNING) {
+                    // The launch page shares this WebView's history with the tavern. Back
+                    // into it must re-enter the tavern, not leave the reader on a splash
+                    // that has already stopped advancing.
+                    loadWebViewNow(NodeState.port.value)
+                    return
+                }
+                // Only walk back inside the tavern. Its history also contains the launch
+                // page, and going back there looks like a freeze: the splash is static,
+                // the service is already up, and nothing advances it again.
+                val history = wv.copyBackForwardList()
+                val prevUrl = if (history.currentIndex > 0) {
+                    history.getItemAtIndex(history.currentIndex - 1)?.url
+                } else {
+                    null
+                }
+                val prevOnLivePort = prevUrl != null && prevUrl.startsWith("http://127.0.0.1:$live")
+                if (onLivePort && prevOnLivePort && wv.canGoBack()) {
                     wv.goBack()
                     lastBackTime = 0L
                     return

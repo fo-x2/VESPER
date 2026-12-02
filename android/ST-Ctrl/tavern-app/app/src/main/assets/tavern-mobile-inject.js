@@ -401,6 +401,62 @@
     });
   })();
 
+  // Console shortcut beside the fullscreen button. The User Settings drawer also
+  // carries one, but the top bar is where readers look for app-level controls.
+  (function() {
+    var BUTTON_ID = 'stctrl-console-button';
+    var scheduled = false;
+
+    function install() {
+      var settings = document.querySelector('.recentChatsSettings');
+      if (!settings || !settings.parentElement) return false;
+      var existing = document.getElementById(BUTTON_ID);
+      if (existing && existing.parentElement === settings.parentElement) return true;
+      if (existing) existing.remove();
+
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.id = BUTTON_ID;
+      button.className = 'mes_button';
+      button.title = '应用控制台';
+      button.setAttribute('role', 'button');
+      var icon = document.createElement('i');
+      icon.className = 'fa-solid fa-sliders fa-fw fa-lg';
+      button.appendChild(icon);
+      button.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        try {
+          if (window.AndroidBridge && AndroidBridge.openConsole) {
+            AndroidBridge.openConsole();
+          }
+        } catch (e) {}
+      }, true);
+      settings.parentElement.insertBefore(button, settings);
+      return true;
+    }
+
+    function schedule() {
+      if (window.__tavernTimersPaused || scheduled) return;
+      scheduled = true;
+      var run = function() {
+        scheduled = false;
+        install();
+      };
+      if (window.requestAnimationFrame) {
+        requestAnimationFrame(run);
+      } else {
+        setTimeout(run, 50);
+      }
+    }
+
+    install();
+    new MutationObserver(schedule).observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+  })();
+
   function applyPerfProfile() {
     var f = window.__stctrlPerfFactor || 1;
     var level = f <= 0.25 ? 'save' : f < 0.5 ? 'light' : f < 0.75 ? 'balanced' : 'max';
