@@ -2366,4 +2366,71 @@
     scheduleStateScrub();
   }
 
+  // App console entry lives in the tavern's own User Settings drawer. The console is
+  // an app-level tool (backup / logs / node controls), not a screen the reader can
+  // reach with a back gesture, so this is its only entry.
+  (function() {
+    var ROW_ID = 'stctrl-open-console';
+    var scheduled = false;
+
+    function install() {
+      var block = document.getElementById('user-settings-block');
+      if (!block) return false;
+      var existing = document.getElementById(ROW_ID);
+      if (existing && block.contains(existing)) return true;
+      if (existing) existing.remove();
+
+      var row = document.createElement('div');
+      row.id = ROW_ID;
+      row.className = 'flex-container flexFlowRow alignitemscenter spaceBetween wide100p';
+      row.style.padding = '4px 0';
+
+      var label = document.createElement('span');
+      label.textContent = '应用控制台';
+
+      var button = document.createElement('div');
+      button.className = 'menu_button fa-solid fa-sliders';
+      button.title = '打开应用控制台（备份 / 日志 / 核心服务）';
+      button.setAttribute('role', 'button');
+      button.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        try {
+          if (window.AndroidBridge && AndroidBridge.openConsole) {
+            AndroidBridge.openConsole();
+          }
+        } catch (e) {}
+      }, true);
+
+      row.appendChild(label);
+      row.appendChild(button);
+
+      var inner = block.querySelector('.flex-container.flexFlowColumn') || block;
+      inner.insertBefore(row, inner.firstElementChild);
+      return true;
+    }
+
+    function schedule() {
+      if (scheduled) return;
+      scheduled = true;
+      var run = function() {
+        scheduled = false;
+        install();
+      };
+      if (window.requestAnimationFrame) {
+        requestAnimationFrame(run);
+      } else {
+        setTimeout(run, 50);
+      }
+    }
+
+    install();
+    if (window.MutationObserver) {
+      new MutationObserver(schedule).observe(document.documentElement, {
+        childList: true,
+        subtree: true
+      });
+    }
+  })();
+
 })();

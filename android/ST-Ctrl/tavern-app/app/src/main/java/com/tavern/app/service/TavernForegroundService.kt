@@ -208,7 +208,7 @@ class TavernForegroundService : Service() {
         .setShowWhen(false)
         .addAction(0, "隐藏", servicePending(ACTION_HIDE, 0))
         .addAction(0, "打开", servicePending(ACTION_OPEN, 1))
-        .addAction(0, "控制台", activityPending(ACTION_ENTER_CONSOLE, 2))
+        .addAction(0, "酒馆", activityPending("com.stctrl.mobile.ENTER_TAVERN", 2))
         .build()
 
     private fun servicePending(action: String, code: Int): PendingIntent {

@@ -37,8 +37,8 @@ android {
         applicationId = if (project.hasProperty("betaId")) "com.stctrl.mobile.beta" else "com.stctrl.mobile"
         minSdk = 26
         targetSdk = 37
-        versionCode = 11
-        versionName = "2.2.1"
+        versionCode = 12
+        versionName = "2.2.2"
 
         externalNativeBuild {
             cmake {

@@ -51,6 +51,17 @@ class WebViewBridge(private val context: Context) {
     @JavascriptInterface
     fun isFullscreen(): String = if (fullscreenEnabled) "1" else "0"
 
+    /**
+     * Opens the app console (backup / logs / node controls). The tavern settings page
+     * is the only caller: the console is an app-level tool, not a normal app screen.
+     */
+    @JavascriptInterface
+    fun openConsole() {
+        Handler(Looper.getMainLooper()).post {
+            onOpenConsole?.invoke()
+        }
+    }
+
     @JavascriptInterface
     /** Returns 1 if the user enabled compatibility mode in settings. */
     fun compatModeEnabled(): String =
@@ -183,6 +194,9 @@ class WebViewBridge(private val context: Context) {
 
         /** Called when the injected tavern fullscreen button changes window mode. */
         var onFullscreenChanged: ((Boolean) -> Unit)? = null
+
+        /** Called when the tavern settings page asks for the app console. */
+        var onOpenConsole: (() -> Unit)? = null
 
         @Volatile
         private var fullscreenEnabled = false

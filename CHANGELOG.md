@@ -5,6 +5,19 @@
 可下载成品：[v2.2.1（Android APK + macOS DMG）](https://github.com/fo-x2/VESPER/releases/tag/v2.2.1) · [历史归档：酒馆 1.0.0（macOS）](https://github.com/fo-x2/VESPER/releases/tag/archive-mac-1.0.0)。
 其余历史版本的原始安装包未保留，只有日志记录，不提供伪装的历史下载。
 
+## 2.2.2 — 2026-12-02
+
+### Android
+
+- 修复 Android 15+ 强制 edge-to-edge 时状态栏/刘海遮挡页面顶部的问题：WebView 按 `systemBars`、`displayCutout` 与 IME insets 设置 padding，顶部按钮可正常点击，底部输入栏避开导航栏，全屏时归零。
+- 控制台收进酒馆「用户设置」：新增 `AndroidBridge.openConsole()`，在设置抽屉顶部提供「应用控制台」入口。
+- 返回键双击改为退出应用，通知栏按钮由「控制台」改为「酒馆」，启动与重建兜底不再显示控制台。
+- versionCode 12，仅 arm64-v8a。
+
+### macOS
+
+- 本版仅安卓改动，Mac 端保持 2.2.1。
+
 ## 2.2.1 — 2026-12-02
 
 ### Android

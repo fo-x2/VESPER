@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.tavern.app.console.ConsoleNavHost
 import com.tavern.app.console.ThemeState
@@ -357,6 +358,11 @@ class MainActivity : ComponentActivity() {
                 applyCurrentSystemBarMode()
             }
         }
+        // The tavern's own settings carry the only console entry. The page calls this
+        // through AndroidBridge.openConsole().
+        WebViewBridge.onOpenConsole = {
+            runOnUiThread { showConsole(NodeState.port.value) }
+        }
         // Generate LAN access token on each cold start
         com.tavern.app.ApplicationState.lanToken = genLanTokenStatic()
 
@@ -546,13 +552,14 @@ class MainActivity : ComponentActivity() {
                             }
                             val now = System.currentTimeMillis()
                             if (now - lastBackTime < 2000) {
-                                val keepAlive = com.tavern.app.console.SettingsState.keepTavernAlive()
-                                if (keepAlive) AppToast.show(this@MainActivity, "核心在后台继续运行", Toast.LENGTH_SHORT)
-                                showConsole(NodeState.port.value)
+                                // Back leaves the app instead of dropping the reader on the
+                                // console: the console is reached through the tavern's own
+                                // settings, not through a stray back gesture.
+                                moveTaskToBack(true)
                                 lastBackTime = 0L
                             } else {
                                 lastBackTime = now
-                                AppToast.show(this@MainActivity, "再按一次返回控制台", Toast.LENGTH_SHORT)
+                                AppToast.show(this@MainActivity, "再按一次返回键退出", Toast.LENGTH_SHORT)
                             }
                         }
                     }
@@ -712,12 +719,9 @@ class MainActivity : ComponentActivity() {
      */
     private fun landOnBootSurface(port: Int) {
         // 启动中只保留品牌页（与酒馆同一 WebView），不再切到 Compose 启动屏或控制台。
+        // 控制台只从酒馆设置进入，重建/恢复时也不把它甩到前台。
         if (launchPageShown) return
-        if (recreatedUnderUser && composeScreen.value != "webview") {
-            showConsole(port)
-        } else {
-            showLaunchPage()
-        }
+        showLaunchPage()
     }
 
     /**
@@ -1405,6 +1409,32 @@ class MainActivity : ComponentActivity() {
     // destroyed WebView, which would answer every later request with an exception.
     private fun bindWebView(wv: TavernWebView) {
         webView = wv
+        applyTavernInsets(wv)
+    }
+
+    /**
+     * Android 15+ ignores setDecorFitsSystemWindows(true) for apps targeting SDK 35+,
+     * so the WebView is laid out under the status bar and cutout regardless of what
+     * SystemBarsController asks for. Give the page the system-bar insets as padding:
+     * the top bar stays below the status bar and tappable, the bottom bar above the
+     * navigation bar. Fullscreen keeps zero padding; with the keyboard up the window
+     * is already resized above it, so the bottom inset is dropped there.
+     */
+    private fun applyTavernInsets(view: android.view.View) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val top = if (tavernFullscreen) 0 else bars.top
+            // adjustResize already shrinks the window above the keyboard, where the IME
+            // inset is zero. Under forced edge-to-edge it is not, so the IME inset pads
+            // the page up instead. Taking the larger of the two covers both.
+            val bottom = if (tavernFullscreen) 0 else maxOf(bars.bottom, ime.bottom)
+            v.setPadding(bars.left, top, bars.right, bottom)
+            insets
+        }
+        view.requestApplyInsets()
     }
 
 
@@ -1553,6 +1583,8 @@ class MainActivity : ComponentActivity() {
                 this,
                 tavernFullscreen,
             )
+            // The inset listener recalculates padding from the new fullscreen state.
+            webView?.requestApplyInsets()
         } else {
             SystemBarsController.apply(
                 this,
@@ -1604,6 +1636,7 @@ class MainActivity : ComponentActivity() {
         WebViewBridge.onSaveRequested = null
         WebViewBridge.onChunkComplete = null
         WebViewBridge.onFullscreenChanged = null
+        WebViewBridge.onOpenConsole = null
         WebViewBridge.setFullscreenState(false)
         if (activeInstance === this) activeInstance = null
         webView?.destroy()
