@@ -1,0 +1,58 @@
+{
+  "name": "tavern-mac",
+  "version": "2.2.0",
+  "description": "酒馆（SillyTavern 定制版）Mac 桌面封装",
+  "type": "module",
+  "main": "main.js",
+  "license": "AGPL-3.0",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac --arm64"
+  },
+  "devDependencies": {
+    "electron": "^41.1.1",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "app.sillytavern.desktop",
+    "productName": "绮夜酒馆",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../core",
+        "to": "tavern",
+        "filter": [
+          "**/*",
+          "!.git/**",
+          "!tests/**",
+          "!docker/**",
+          "!colab/**",
+          "!.github/**",
+          "!data/**",
+          "!node_modules/.cache/**",
+          "!src/electron/**"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.entertainment",
+      "icon": "assets/icon.icns",
+      "target": [
+        "dmg",
+        "dir"
+      ],
+      "identity": null
+    },
+    "dmg": {
+      "title": "绮夜酒馆"
+    }
+  },
+  "productName": "绮夜酒馆"
+}

@@ -1,0 +1,37 @@
+# Dependencies and build outputs
+node_modules/
+dist/
+build/
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+
+# User data and local configuration
+.env
+.env.*
+secrets.json
+secrets*.json
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+core/data/
+core/public/chats/
+core/public/characters/
+core/public/User Avatars/
+core/public/settings.json
+android/backups/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs and temporary files
+*.log
+*.tmp
+__pycache__/
+*.pyc
